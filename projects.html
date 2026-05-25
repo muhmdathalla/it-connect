@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>ITConnect — Eksplorasi Lowongan Proyek IT Kampus</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .projects-layout-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .filter-panel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 20px;
+      position: sticky;
+      top: 96px;
+    }
+    .filter-option-checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--text2);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .filter-option-checkbox-row input {
+      accent-color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <div class="projects-layout-grid">
+      <!-- Left Column Advanced Structural Filter Options Blueprint -->
+      <div class="filter-panel-box">
+        <h4 class="form-label" style="margin-bottom: 16px;">Filter Spesifikasi</h4>
+        
+        <div style="margin-bottom: 20px;">
+          <span class="nav-section-title" style="margin:0 0 8px 0; display:block;">Kategori Bidang</span>
+          <label class="filter-option-checkbox-row"><input type="checkbox" checked> Web Development</label>
+          <label class="filter-option-checkbox-row"><input type="checkbox" checked> Mobile Application</label>
+          <label class="filter-option-checkbox-row"><input type="checkbox"> UI/UX Product Design</label>
+        </div>
+
+        <div class="divider" style="height:1px; background:var(--border); margin:16px 0;"></div>
+
+        <div>
+          <span class="nav-section-title" style="margin:0 0 8px 0; display:block;">Skala Nilai Budget</span>
+          <label class="filter-option-checkbox-row"><input type="radio" name="budget_filter" checked> Semua Rentang</label>
+          <label class="filter-option-checkbox-row"><input type="radio" name="budget_filter"> Di bawah Rp 2.000.000</label>
+          <label class="filter-option-checkbox-row"><input type="radio" name="budget_filter"> Di atas Rp 2.000.000</label>
+        </div>
+      </div>
+
+      <!-- Right Column Framework Feed Flow Box -->
+      <div>
+        <div id="projectFeedMount"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proposal / Bid Creation Modal Overlay Sheet -->
+  <div class="modal-overlay" id="bidModalOverlay">
+    <div class="modal-viewport">
+      <h3 class="view-title" style="font-size: 1.25rem; margin-bottom: 4px;" id="modalProjectTitle">Ajukan Bid Penawaran</h3>
+      <p class="view-subtitle" style="font-size: 0.82rem; margin-bottom: 24px;">Portofolio tervalidasi Anda akan otomatis disematkan secara digital ke dokumen pengajuan klien.</p>
+      
+      <div class="form-group">
+        <label class="form-label">Ajuan Nilai Kompensasi Harga (Rp)</label>
+        <input type="number" id="bidPriceInput" class="form-control" placeholder="3000000">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Estimasi Durasi Pengerjaan Selesai</label>
+        <input type="text" id="bidDurationInput" class="form-control" placeholder="2 Minggu 4 Hari">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pesan Pengantar / Proposal Singkat Pendekatan Teknis</label>
+        <textarea id="bidMessageInput" class="form-control" rows="4" placeholder="Halo instansi klien, saya berpengalaman mendeploy arsitektur sejenis menggunakan stack ini..." style="resize:none;"></textarea>
+      </div>
+
+      <div style="display:flex; gap:12px; justify-content: flex-end; margin-top: 24px;">
+        <button class="button-base button-neutral" onclick="closeBidModal()">Batalkan</button>
+        <button class="button-base button-solid" onclick="submitBidForm()">Kirim Pengajuan Lamaran Resmi →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared-nav.js"></script>
+  <script>
+    buildNav('projects', 'Eksplorasi Proyek Tersedia', 'Temukan peluang kerja industri nyata, bangun reputasi rekaman portfolio, dan raih kompensasi aman.');
+
+    let targetProjectId = '';
+
+    function renderProjectFeed() {
+      const feedMount = document.getElementById('projectFeedMount');
+      const projects = JSON.parse(localStorage.getItem('itc_projects')) || [];
+      const appliedList = JSON.parse(localStorage.getItem('itc_applied_bids')) || [];
+
+      feedMount.innerHTML = '';
+
+      if (projects.length === 0) {
+        feedMount.innerHTML = '<div class="block-card" style="text-align:center; color:var(--text3)">Belum ada lowongan baru saat ini.</div>';
+        return;
+      }
+
+      projects.forEach(p => {
+        const hasApplied = appliedList.some(bid => bid.projectId === p.id);
+        
+        feedMount.innerHTML += `
+          <div class="block-card">
+            <div class="block-card-header">
+              <div>
+                <h3 class="view-title" style="font-size:1.15rem; margin-bottom:2px;">${p.title}</h3>
+                <span style="font-size:0.8rem; color:var(--text2)">Klien Instansi: <strong>${p.client}</strong> · Durasi Target: ${p.duration}</span>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-family:var(--font-display); font-size:1.3rem; font-weight:800;">Rp ${p.budget.toLocaleString('id-ID')}</div>
+                <span style="font-size:0.7rem; color:var(--text3)">Escrow Protection Aktif</span>
+              </div>
+            </div>
+            <p style="font-size:0.88rem; color:var(--text2); margin-bottom:16px; line-height:1.6;">${p.description}</p>
+            <div class="block-card-header" style="margin-bottom:0; padding-top:12px; border-top:1px solid var(--border)">
+              <div style="display:flex; gap:6px;">
+                ${p.tags.map(t => `<span class="badge-tag">${t}</span>`).join('')}
+              </div>
+              <div>
+                ${hasApplied 
+                  ? `<span class="status-pill active-state">✓ Lamaran Terkirim</span>`
+                  : `<button class="button-base button-solid" style="padding: 8px 16px; font-size:0.82rem;" onclick="openBidModal('${p.id}', '${p.title}', ${p.budget})">Ajukan Bid Proposal →</button>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function openBidModal(id, title, budget) {
+      targetProjectId = id;
+      document.getElementById('modalProjectTitle').innerText = `Lamar Proyek: ${title}`;
+      document.getElementById('bidPriceInput').value = budget;
+      document.getElementById('bidModalOverlay').style.display = 'flex';
+    }
+
+    function closeBidModal() {
+      document.getElementById('bidModalOverlay').style.display = 'none';
+    }
+
+    function submitBidForm() {
+      const price = document.getElementById('bidPriceInput').value;
+      const duration = document.getElementById('bidDurationInput').value;
+      const msg = document.getElementById('bidMessageInput').value;
+
+      if (!price || !duration || !msg) {
+        showToast('Mohon rincian data penawaran diisi lengkap!', 'error');
+        return;
+      }
+
+      let appliedList = JSON.parse(localStorage.getItem('itc_applied_bids')) || [];
+      appliedList.push({
+        projectId: targetProjectId,
+        price: parseInt(price),
+        duration: duration,
+        message: msg,
+        timestamp: new Date().toISOString()
+      });
+
+      localStorage.setItem('itc_applied_bids', JSON.stringify(appliedList));
+      showToast('Proposal lamaran berhasil didistribusikan ke dasbor peninjauan klien! 🎉', 'success');
+      closeBidModal();
+      renderProjectFeed();
+    }
+
+    renderProjectFeed();
+  </script>
+</body>
+</html>

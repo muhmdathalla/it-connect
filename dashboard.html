@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>ITConnect — Dashboard Utama Kendali Talenta</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .workspace-layout-split {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+    .metrics-dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .metric-data-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 20px;
+    }
+    .metric-data-value {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .feed-item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .feed-item-row:last-child {
+      border-bottom: none;
+    }
+    .dot-bullet {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-white);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <!-- Operational Business Analytics Counter Metrics Row -->
+    <div class="metrics-dashboard-grid">
+      <div class="metric-data-card">
+        <span class="form-label" style="font-size: 0.7rem;">Proyek Terselesaikan</span>
+        <div class="metric-data-value">3 Proyek</div>
+      </div>
+      <div class="metric-data-card">
+        <span class="form-label" style="font-size: 0.7rem;">Total Omset Pendapatan</span>
+        <div class="metric-data-value" id="dashboardEarnings">Rp 3.200.000</div>
+      </div>
+      <div class="metric-data-card">
+        <span class="form-label" style="font-size: 0.7rem;">Rating Akumulasi Instansi</span>
+        <div class="metric-data-value">4.8 / 5.0 ★</div>
+      </div>
+      <div class="metric-data-card">
+        <span class="form-label" style="font-size: 0.7rem;">Sesi Lamaran Aktif</span>
+        <div class="metric-data-value" id="activeBidsCount">1 Pengajuan</div>
+      </div>
+    </div>
+
+    <div class="workspace-layout-split">
+      <!-- Left Column Framework Block: Running System Development Tracking -->
+      <div>
+        <div class="block-card" id="activeProjectSection">
+          <!-- Populated dynamically via JS state pipeline injection -->
+        </div>
+
+        <div class="block-card">
+          <div class="block-card-header">
+            <h3 class="block-card-title">🔥 Rekomendasi Algoritma Proyek Sesuai Skill</h3>
+            <button class="button-text" onclick="window.location.href='projects.html'">Lihat Semua</button>
+          </div>
+          <div id="recommendationsMount"></div>
+        </div>
+      </div>
+
+      <!-- Right Column Framework Block: Live Activities Feed Track -->
+      <div>
+        <div class="block-card">
+          <h3 class="block-card-title" style="margin-bottom: 16px;">📬 Log Aktivitas & Notifikasi</h3>
+          <div class="feed-list-container">
+            <div class="feed-item-row">
+              <div class="dot-bullet"></div>
+              <div>
+                <p style="font-size: 0.85rem;"><strong>Dr. Suwandi</strong> mengirim tanggapan revisi enkripsi modul antrean.</p>
+                <span style="font-size: 0.72rem; color: var(--text3);">2 menit lalu</span>
+              </div>
+            </div>
+            <div class="feed-item-row">
+              <div class="dot-bullet"></div>
+              <div>
+                <p style="font-size: 0.85rem;">Penawaran harga Anda di <strong>Website E-Commerce</strong> diterima masuk tahap kurasi.</p>
+                <span style="font-size: 0.72rem; color: var(--text3);">1 jam lalu</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared-nav.js"></script>
+  <script>
+    buildNav('dashboard', 'Pusat Dashboard Kendali Utama', 'Selamat bekerja kembali, M. Athalla Bagaskara. Pantau kemajuan pengerjaan software secara real-time.');
+
+    // State Render Execution Pipeline
+    function runDashboardState() {
+      const activeProj = JSON.parse(localStorage.getItem('itc_active_project'));
+      const earnings = localStorage.getItem('itc_total_earnings');
+      const projects = JSON.parse(localStorage.getItem('itc_projects')) || [];
+      const appliedList = JSON.parse(localStorage.getItem('itc_applied_bids')) || [];
+
+      document.getElementById('dashboardEarnings').innerText = `Rp ${parseInt(earnings).toLocaleString('id-ID')}`;
+      document.getElementById('activeBidsCount').innerText = `${appliedList.length + 1} Pengajuan`;
+
+      // Render Active Milestone Card
+      const activeMount = document.getElementById('activeProjectSection');
+      if (activeProj) {
+        const doneCount = activeProj.milestones.filter(m => m.done).length;
+        const totalMilestones = activeProj.milestones.length;
+        
+        let milestonesHTML = '';
+        activeProj.milestones.forEach(m => {
+          milestonesHTML += `
+            <div style="display:flex; align-items:center; gap:10px; font-size:0.85rem; margin-bottom:6px; color:${m.done ? 'var(--text)' : 'var(--text3)'}">
+              <span>${m.done ? '✓' : '·'}</span>
+              <span style="${m.done ? 'text-decoration: line-through; opacity: 0.5;' : ''}">${m.name}</span>
+            </div>
+          `;
+        });
+
+        activeMount.innerHTML = `
+          <div class="block-card-header">
+            <div>
+              <h2 class="view-title" style="font-size: 1.2rem; margin-bottom:2px;">⚡ Proyek Berjalan: ${activeProj.title}</h2>
+              <p class="view-subtitle" style="font-size: 0.8rem;">Klien Utama: ${activeProj.client} · Status Pendayaran: <strong>${activeProj.escrowStatus}</strong></p>
+            </div>
+            <span class="status-pill active-state">${activeProj.progress}% Rampung</span>
+          </div>
+          <div class="progress-container" style="margin-bottom: 16px;">
+            <div class="progress-indicator-bar" style="width: ${activeProj.progress}%"></div>
+          </div>
+          <div style="margin-bottom: 20px;">${milestonesHTML}</div>
+          <div style="display:flex; gap:12px;">
+            <button class="button-base button-solid" onclick="window.location.href='chat.html'">💬 Hubungi Klien</button>
+            <button class="button-base button-neutral" onclick="window.location.href='payment.html'">💳 Rincian Pembayaran Escrow</button>
+          </div>
+        `;
+      }
+
+      // Render Recommendations Row
+      const recMount = document.getElementById('recommendationsMount');
+      recMount.innerHTML = '';
+      projects.slice(0, 2).forEach(p => {
+        recMount.innerHTML += `
+          <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r-md); padding:16px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <h4 style="font-size:0.92rem; font-weight:700; margin-bottom:4px;">${p.title}</h4>
+              <p style="font-size:0.78rem; color:var(--text2); margin-bottom:8px;">Klien: ${p.client} · Estimasi Durasi: ${p.duration}</p>
+              <div style="display:flex; gap:6px;">
+                ${p.tags.map(t => `<span class="badge-tag" style="font-size:0.68rem; padding:1px 6px;">${t}</span>`).join('')}
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:700; font-size:1.05rem; margin-bottom:6px;">Rp ${(p.budget).toLocaleString('id-ID')}</div>
+              <button class="button-base button-neutral" style="padding: 6px 12px; font-size:0.78rem;" onclick="window.location.href='projects.html'">Ajukan Bid Lamaran</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    runDashboardState();
+  </script>
+</body>
+</html>

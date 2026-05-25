@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>ITConnect — Kolaborasi & Pencarian Partner Developer</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .collab-grid-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <div class="block-card" style="background: linear-gradient(135deg, var(--surface) 0%, var(--bg2) 100%);">
+      <div class="block-card-header" style="margin-bottom: 0;">
+        <div>
+          <h3 class="block-card-title">🤝 Ruang Kolaborasi Pencarian Partner Developer Tim</h3>
+          <p class="view-subtitle" style="font-size: 0.85rem; margin-top:4px;">Proyek berskala besar dari instansi memerlukan pembagian beban tugas kerja. Cari partner mahasiswa lintas program studi di sini.</p>
+        </div>
+        <button class="button-base button-solid" onclick="openCollabModal()">📢 Ajukan Kebutuhan Tim</button>
+      </div>
+    </div>
+
+    <div class="collab-grid-layout" id="collabGridMount">
+      <!-- Dynamic list generation from localstorage data array block -->
+    </div>
+  </div>
+
+  <!-- Create New Collaboration Notice Modal Box Framework -->
+  <div class="modal-overlay" id="collabModalOverlay">
+    <div class="modal-viewport">
+      <h3 class="view-title" style="font-size: 1.25rem; margin-bottom: 4px;">Cari Partner Kolaborasi</h3>
+      <p class="view-subtitle" style="font-size: 0.82rem; margin-bottom: 24px;">Sebarkan pengumuman pencarian bakat anggota untuk membagi beban task development.</p>
+      
+      <div class="form-group">
+        <label class="form-label">Judul Utama Pengembangan Sistem Proyek</label>
+        <input type="text" id="collabTitle" class="form-control" placeholder="Pengembangan Platform AI Marketplace">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Keahlian Peran Posisi yang Dicari</label>
+        <input type="text" id="collabRoles" class="form-control" placeholder="UI/UX Designer, QA Automation Engineer">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Deskripsi Singkat Kerja & Scope Tugas</label>
+        <textarea id="collabDesc" class="form-control" rows="3" placeholder="Proyek ini berdurasi singkat dengan bagi hasil proporsional adil..." style="resize:none;"></textarea>
+      </div>
+
+      <div style="display:flex; gap:12px; justify-content: flex-end; margin-top: 24px;">
+        <button class="button-base button-neutral" onclick="closeCollabModal()">Batal</button>
+        <button class="button-base button-solid" onclick="submitCollabNotice()">Publikasikan Pengumuman →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared-nav.js"></script>
+  <script>
+    buildNav('collab', 'Kolaborasi & Cari Partner Tim', 'Bentuk aliansi tim pemrograman kuat bersama developer mahasiswa bertalenta pilihan.');
+
+    function renderCollabFeed() {
+      const mount = document.getElementById('collabGridMount');
+      const data = JSON.parse(localStorage.getItem('itc_partnerships')) || [];
+
+      mount.innerHTML = '';
+
+      data.forEach(item => {
+        mount.innerHTML += `
+          <div class="block-card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="margin-bottom:12px;">
+                <span class="form-label" style="font-size:0.65rem; color:var(--text3)">Membuka Lowongan Partner</span>
+                <h4 style="font-size:1.05rem; font-weight:700; margin-top:2px;">${item.title}</h4>
+              </div>
+              <p style="font-size:0.84rem; color:var(--text2); margin-bottom:16px; line-height:1.5;">${item.desc}</p>
+              <div style="background:var(--bg3); padding:10px 14px; border-radius:var(--r-sm); border:1px solid var(--border); margin-bottom:16px;">
+                <span class="form-label" style="font-size:0.65rem; margin-bottom:2px;">Keahlian Diperlukan:</span>
+                <div style="font-size:0.8rem; font-weight:600; font-family:var(--font-mono);">${item.roles}</div>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid var(--border);">
+              <span style="font-size:0.75rem; color:var(--text3); font-weight:500;">👥 ${item.partnersCount || 0} mendaftar</span>
+              <button class="button-base button-neutral" style="padding:6px 14px; font-size:0.78rem;" onclick="processJoinCollab('${item.id}')">Gabung Tim Partner</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function openCollabModal() {
+      document.getElementById('collabModalOverlay').style.display = 'flex';
+    }
+
+    function closeCollabModal() {
+      document.getElementById('collabModalOverlay').style.display = 'none';
+    }
+
+    function submitCollabNotice() {
+      const title = document.getElementById('collabTitle').value;
+      const roles = document.getElementById('collabRoles').value;
+      const desc = document.getElementById('collabDesc').value;
+
+      if (!title || !roles || !desc) {
+        showToast('Seluruh field kebutuhan wajib diisi akurat.', 'error');
+        return;
+      }
+
+      let data = JSON.parse(localStorage.getItem('itc_partnerships')) || [];
+      data.unshift({
+        id: 'c_' + Date.now(),
+        title: title,
+        roles: roles,
+        desc: desc,
+        partnersCount: 0
+      });
+
+      localStorage.setItem('itc_partnerships', JSON.stringify(data));
+      showToast('Permohonan kolaborasi tim dipublikasikan secara meluas! 🤝', 'success');
+      
+      document.getElementById('collabTitle').value = '';
+      document.getElementById('collabRoles').value = '';
+      document.getElementById('collabDesc').value = '';
+      
+      closeCollabModal();
+      renderCollabFeed();
+    }
+
+    function processJoinCollab(id) {
+      let data = JSON.parse(localStorage.getItem('itc_partnerships')) || [];
+      const index = data.findIndex(item => item.id === id);
+      if (index !== -1) {
+        data[index].partnersCount = (data[index].partnersCount || 0) + 1;
+        localStorage.setItem('itc_partnerships', JSON.stringify(data));
+        showToast('Aplikasi pengajuan bergabung ke tim sukses terkirim ke founder! Tunggu notifikasi chat kelanjutan.', 'success');
+        renderCollabFeed();
+      }
+    }
+
+    renderCollabFeed();
+  </script>
+</body>
+</html>

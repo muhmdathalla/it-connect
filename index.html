@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ITConnect — Masuk Sistem Platform Jasa Freelance Mahasiswa IT</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: var(--bg);
+      padding: 24px;
+    }
+    .auth-shell-container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--r-lg);
+      padding: 40px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+    }
+    .auth-title-brand {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.6rem;
+      text-align: center;
+      margin-bottom: 32px;
+      letter-spacing: -0.03em;
+    }
+    .auth-tab-row {
+      display: flex;
+      background: var(--bg2);
+      border-radius: var(--r-md);
+      padding: 4px;
+      margin-bottom: 28px;
+      border: 1px solid var(--border);
+    }
+    .auth-tab-btn {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text2);
+      cursor: pointer;
+      border-radius: var(--r-sm);
+      transition: all 0.2s;
+    }
+    .auth-tab-btn.active {
+      background: var(--surface2);
+      color: var(--text);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .validation-feedback {
+      color: #ff4444;
+      font-size: 0.78rem;
+      margin-top: 4px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-shell-container">
+    <div class="auth-title-brand">🚀 ITConnect</div>
+    
+    <div class="auth-tab-row">
+      <div class="auth-tab-btn active" id="btnTabLogin" onclick="toggleMode('login')">Masuk Akun</div>
+      <div class="auth-tab-btn" id="btnTabRegister" onclick="toggleMode('register')">Registrasi Baru</div>
+    </div>
+
+    <!-- Login Area Blueprint -->
+    <div id="sectionLogin">
+      <div class="form-group">
+        <label class="form-label">Alamat Email Kampus</label>
+        <input type="email" id="emailInput" class="form-control" placeholder="nim@student.upnvyk.ac.id">
+        <div class="validation-feedback" id="emailErrorMsg">Gunakan format email mahasiswa valid (@student.*)</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kata Sandi / Password</label>
+        <input type="password" id="passwordInput" class="form-control" placeholder="••••••••">
+      </div>
+      <button class="button-base button-solid" style="width: 100%; margin-top: 12px;" onclick="processLogin()">Masuk Dashboard Utama →</button>
+    </div>
+
+    <!-- Register Area Blueprint -->
+    <div id="sectionRegister" style="display:none;">
+      <div class="form-group">
+        <label class="form-label">Nama Lengkap Sesuai KTM</label>
+        <input type="text" id="regName" class="form-control" placeholder="Muhammad Athalla Bagaskara">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Institusi Universitas</label>
+        <input type="email" id="regEmail" class="form-control" placeholder="123240212@student.upnvyk.ac.id">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Program Studi Keahlian</label>
+        <select id="regProdi" class="form-control" style="background-color: var(--bg3);">
+          <option>Teknik Informatika</option>
+          <option>Sistem Informasi</option>
+          <option>Ilmu Komputer / Sains Data</option>
+        </select>
+      </div>
+      <button class="button-base button-solid" style="width: 100%; margin-top: 12px;" onclick="processRegister()">Buat Akun Portofolio Gratis →</button>
+    </div>
+  </div>
+
+  <script src="shared-nav.js"></script>
+  <script>
+    function toggleMode(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('sectionLogin').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('sectionRegister').style.display = isLogin ? 'none' : 'block';
+      document.getElementById('btnTabLogin').classList.toggle('active', isLogin);
+      document.getElementById('btnTabRegister').classList.toggle('active', !isLogin);
+    }
+
+    function processLogin() {
+      const email = document.getElementById('emailInput').value;
+      const pass = document.getElementById('passwordInput').value;
+      const err = document.getElementById('emailErrorMsg');
+      
+      err.style.display = 'none';
+      
+      if (!email || !pass) {
+        showToast('Kredensial wajib diisi lengkap tanpa kecuali!', 'error');
+        return;
+      }
+      
+      if (!email.includes('@') || !email.includes('student')) {
+        err.style.display = 'block';
+        showToast('Validasi domain gagal.', 'error');
+        return;
+      }
+      
+      showToast('Autentikasi Berhasil! Mengalihkan sesi kerja...', 'success');
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 1200);
+    }
+
+    function processRegister() {
+      const name = document.getElementById('regName').value;
+      const email = document.getElementById('regEmail').value;
+      
+      if (!name || !email) {
+        showToast('Seluruh field form registrasi wajib diisi akurat.', 'error');
+        return;
+      }
+      
+      showToast('Pendaftaran Berhasil! Sila verifikasi kotak masuk email kampus Anda.', 'success');
+      toggleMode('login');
+    }
+  </script>
+</body>
+</html>

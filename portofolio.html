@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>ITConnect — Portofolio Pengembang Mahasiswa Terverifikasi</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .profile-hero-card {
+      background: linear-gradient(180deg, var(--surface) 0%, var(--bg2) 100%);
+      border: 1px solid var(--border2);
+      border-radius: var(--r-lg);
+      padding: 32px;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    .profile-large-avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: var(--text);
+      color: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      border: 2px solid var(--border3);
+    }
+    .repo-showcase-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <!-- Automated Profile Header Section Block -->
+    <div class="profile-hero-card">
+      <div class="profile-large-avatar">MA</div>
+      <div style="flex: 1;">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:4px;">
+          <h2 class="view-title" style="font-size: 1.5rem; margin-bottom:0;">Muhammad Athalla Bagaskara</h2>
+          <span class="status-pill active-state">✓ KTM Terverifikasi</span>
+        </div>
+        <p style="color:var(--text2); font-size: 0.9rem; margin-bottom:6px;">Full-Stack Web Developer & Active Musician</p>
+        <span style="font-size:0.78rem; color:var(--text3); font-family:var(--font-mono)">NIM: 123240212 · UPN Veteran Yogyakarta · Informatika (S1)</span>
+      </div>
+      <div>
+        <button class="button-base button-solid" onclick="openAddProjectModal()">➕ Tambah Karya Proyek</button>
+      </div>
+    </div>
+
+    <!-- Repository Showcase Container Grid -->
+    <div class="block-card">
+      <div class="block-card-header">
+        <h3 class="block-card-title">📁 Etalase Karya Digital & Repositori Git Terhubung</h3>
+        <span style="font-size: 0.78rem; color: var(--text3)">Sinkronisasi Otomatis Teraktifkan</span>
+      </div>
+      
+      <div class="repo-showcase-grid" id="portfolioGridMount">
+        <!-- Injected via state processing script dynamic iteration -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Create New Portfolio Project Entry Entry Modal Dialog -->
+  <div class="modal-overlay" id="addProjectModalOverlay">
+    <div class="modal-viewport">
+      <h3 class="view-title" style="font-size: 1.25rem; margin-bottom: 4px;">Tambah Proyek Portofolio</h3>
+      <p class="view-subtitle" style="font-size: 0.82rem; margin-bottom: 24px;">Pamerkan hasil pemrograman atau studi kasus teknis untuk meyakinkan pemberi kerja.</p>
+      
+      <div class="form-group">
+        <label class="form-label">Nama Repositori / Judul Proyek</label>
+        <input type="text" id="portTitleInput" class="form-control" placeholder="e-library-smart-system">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Bahasa Pemrograman / Stack Utama</label>
+        <input type="text" id="portLangInput" class="form-control" placeholder="TypeScript / Vue.js">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Deskripsi Fungsionalitas Ringkas</label>
+        <textarea id="portDescInput" class="form-control" rows="3" placeholder="Sistem web aplikasi terotomasi untuk..." style="resize:none;"></textarea>
+      </div>
+
+      <div style="display:flex; gap:12px; justify-content: flex-end; margin-top: 24px;">
+        <button class="button-base button-neutral" onclick="closeAddProjectModal()">Batal</button>
+        <button class="button-base button-solid" onclick="submitNewPortfolioItem()">Sematkan ke Portofolio →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared-nav.js"></script>
+  <script>
+    buildNav('portfolio', 'Portofolio Digital Otomatis', 'Atur ruang pamer hasil rekayasa kode perangkat lunak, keahlian bahasa pemrograman, dan ulasan positif instansi klien.');
+
+    function renderPortfolio() {
+      const mount = document.getElementById('portfolioGridMount');
+      const data = JSON.parse(localStorage.getItem('itc_portfolio')) || [];
+      
+      mount.innerHTML = '';
+      
+      data.forEach(item => {
+        mount.innerHTML += `
+          <div style="background: var(--bg3); border:1px solid var(--border); border-radius: var(--r-md); padding: 20px; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <h4 style="font-family: var(--font-mono); font-size: 0.95rem; font-weight:700; color:var(--text);">${item.name}</h4>
+                <span class="status-pill" style="font-size:0.65rem; padding:1px 6px;">Public</span>
+              </div>
+              <p style="font-size: 0.82rem; color: var(--text2); margin-bottom:16px; line-height:1.5;">${item.desc}</p>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border)">
+              <span style="font-size:0.75rem; color:var(--text3); font-weight:600;">🛠️ ${item.lang}</span>
+              <span style="font-size:0.75rem; color:var(--text3);">★ ${item.stars || 0} Stars</span>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function openAddProjectModal() {
+      document.getElementById('addProjectModalOverlay').style.display = 'flex';
+    }
+
+    function closeAddProjectModal() {
+      document.getElementById('addProjectModalOverlay').style.display = 'none';
+    }
+
+    function submitNewPortfolioItem() {
+      const name = document.getElementById('portTitleInput').value;
+      const lang = document.getElementById('portLangInput').value;
+      const desc = document.getElementById('portDescInput').value;
+
+      if (!name || !lang || !desc) {
+        showToast('Seluruh kolom spesifikasi karya wajib diisi!', 'error');
+        return;
+      }
+
+      let data = JSON.parse(localStorage.getItem('itc_portfolio')) || [];
+      data.push({
+        id: 'r_' + Date.now(),
+        name: name.toLowerCase().replace(/\s+/g, '-'),
+        lang: lang,
+        desc: desc,
+        stars: 0
+      });
+
+      localStorage.setItem('itc_portfolio', JSON.stringify(data));
+      showToast('Karya digital baru sukses diintegrasikan ke live portofolio! 📁', 'success');
+      
+      // Clean inputs
+      document.getElementById('portTitleInput').value = '';
+      document.getElementById('portLangInput').value = '';
+      document.getElementById('portDescInput').value = '';
+      
+      closeAddProjectModal();
+      renderPortfolio();
+    }
+
+    renderPortfolio();
+  </script>
+</body>
+</html>
